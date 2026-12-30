@@ -1,0 +1,244 @@
+//code for the seasons
+const yearSelect = document.getElementById("year-select");
+const seasonSelect = document.getElementById("season-select");
+const activitySearch = document.getElementById("activity-search");
+const locationSearch = document.getElementById("location-search");
+
+const originalPhotoContainer = document.createElement('div');
+originalPhotoContainer.id = 'original-photo-container';
+document.body.appendChild(originalPhotoContainer);
+
+yearSelect.addEventListener("change", function() {
+    const selectedYear = yearSelect.value;
+    const selectedSeason = seasonSelect.value;
+    filterPhotosByDate(selectedYear, selectedSeason);
+});
+
+seasonSelect.addEventListener("change", function() {
+    const selectedYear = yearSelect.value;
+    const selectedSeason = seasonSelect.value;
+    filterPhotosByDate(selectedYear, selectedSeason);
+});
+
+activitySearch.addEventListener("input", function() {
+    const activity = activitySearch.value;
+    filterPhotosByActivity(activity);
+});
+
+locationSearch.addEventListener("input", function() {
+    const location = locationSearch.value;
+    filterPhotosByLocation(location);
+});
+
+if (yearSelect.value && seasonSelect.value) {
+    filterPhotosByDate(yearSelect.value, seasonSelect.value);
+}
+
+function filterPhotosByDate(selectedYear, selectedSeason) {
+    const photoGalleryMoments = document.getElementById("photo-gallery-moments");
+    photoGalleryMoments.innerHTML = "";
+    const photoData = {
+        'year': selectedYear,
+        'season': selectedSeason
+    }
+    const response = fetch('./get-photo.php', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(photoData)
+    });
+    response.then(res => res.json())
+            .then(data => {
+                data.forEach(photo => {
+                    const photoElement = document.createElement('div');
+                    photoElement.className = 'photo-element';
+                    const image = document.createElement('img');
+                    const caption = document.createElement('p');
+                    caption.textContent = photo.caption || '';
+                    image.src = photo.signed_url_thumbnail;
+                    photoElement.appendChild(image);
+                    photoElement.appendChild(caption);
+                    photoGalleryMoments.appendChild(photoElement);
+                    showOriginalPhoto(photo, photoElement);
+                })
+            })
+}
+
+function filterPhotosByActivity(activity) {
+    const activitiesGallery = document.getElementById("activities-gallery");
+    activitiesGallery.innerHTML = "";
+    const activityData = {
+        'activity': activity
+    }
+    const response = fetch('./get-photo.php', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(activityData)
+    });
+    response.then(response => response.json())
+            .then(data => {
+                data.forEach(photo => {
+                    const photoElement = document.createElement('div');
+                    photoElement.className = 'photo-element';
+                    const image = document.createElement('img');
+                    const caption = document.createElement('p');
+                    caption.textContent = photo.caption || '';
+                    image.src = photo.signed_url_thumbnail;
+                    photoElement.appendChild(image);
+                    photoElement.appendChild(caption);
+                    activitiesGallery.appendChild(photoElement);
+                    showOriginalPhoto(photo, photoElement);
+                })
+            })
+}
+
+function filterPhotosByLocation(location) {
+    const locationGallery = document.getElementById("locations-gallery");
+    locationGallery.innerHTML = "";
+    const locationData = {
+        'location': location
+    }
+    const response = fetch('./get-photo.php', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(locationData)
+    });
+    response.then(response => response.json())
+            .then(data => {
+                data.forEach(photo => {
+                    const photoElement = document.createElement('div');
+                    photoElement.className = 'photo-element';
+                    const image = document.createElement('img');
+                    const caption = document.createElement('p');
+                    caption.textContent = photo.caption || '';
+                    image.src = photo.signed_url_thumbnail;
+                    photoElement.appendChild(image);
+                    photoElement.appendChild(caption);
+                    locationGallery.appendChild(photoElement);
+                    showOriginalPhoto(photo, photoElement);
+                })
+            })
+}
+
+function showAllPhotos() {
+    const allPhotosGallery = document.getElementById("all-photos-gallery");
+    allPhotosGallery.innerHTML = '';
+    const all = {
+        'all': true
+    };
+    const response = fetch('./get-photo.php', {
+        method: 'POST',
+        headers: {
+            'content-type': 'application/json'
+        },
+        body: JSON.stringify(all)
+    });
+    response.then(response => response.json())
+            .then(data => {
+                data.forEach(photo => {
+                    const photoElement = document.createElement('div');
+                    photoElement.className = 'photo-element';
+                    const image = document.createElement('img');
+                    const caption = document.createElement('p');
+                    caption.textContent = photo.caption || '';
+                    image.src = photo.signed_url_thumbnail;
+                    photoElement.appendChild(image);
+                    photoElement.appendChild(caption);
+                    allPhotosGallery.appendChild(photoElement);
+                    showOriginalPhoto(photo, photoElement);
+                })
+            })
+};
+
+
+function updateDailyPhotos() {
+    const updateData = {
+        'update': true
+    };
+    const response = fetch("./get-photo.php", {
+        method: 'post',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(updateData)
+    });
+    response.then(response => response.json())
+        .then(data => {
+            data.forEach(photo => {
+                const photoElement = document.createElement('div');
+                photoElement.className = 'photo-element';
+                const image = document.createElement('img');
+                const caption = document.createElement('p');
+                caption.textContent = photo.caption || '';
+                image.src = photo.signed_url_thumbnail;
+                photoElement.appendChild(image);
+                photoElement.appendChild(caption);
+                const allPhotosGallery = document.getElementById("all-photos-gallery");
+                allPhotosGallery.appendChild(photoElement);
+                showOriginalPhoto(photo, photoElement);           
+            })
+        })
+}
+
+function showOriginalPhoto(photo, photoElement) {
+    photoElement.addEventListener('click', () => {
+        const originalUrl = photo.signed_url_original;
+        originalPhotoContainer.style.display = 'grid';
+        const originalImage = document.createElement('img');
+        originalImage.src = originalUrl;
+        originalImage.alt = photo.caption || '';
+        originalPhotoContainer.appendChild(originalImage);
+        const favoriteButton = document.createElement('button');
+        favoriteButton.className = 'button-primary favorite-button';
+        favoriteButton.textContent = 'Favorite';
+        favoriteButton.addEventListener('click', () => {
+            const response = fetch('./edit-photo.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    photo_id: photo.id,
+                    action: 'favorite'
+                })
+            });
+        });
+        const deleteButton = document.createElement('button');
+        deleteButton.className = 'button-primary delete-button';
+        deleteButton.textContent = 'Delete';
+        deleteButton.addEventListener('click', () => {
+            const response = fetch('./edit-photo.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    photo_id: photo.id,
+                    action: 'delete'
+                })
+            });
+            originalPhotoContainer.style.display = 'none';
+            originalPhotoContainer.innerHTML = '';
+            alert ('Photo deleted successfully');
+        });
+        const closeButton = document.createElement('button');
+        closeButton.className = 'button-primary photo-close';
+        closeButton.textContent = 'Close';
+        closeButton.addEventListener('click', () => {
+            originalPhotoContainer.style.display = 'none';
+            originalPhotoContainer.innerHTML = '';
+        });
+        originalPhotoContainer.appendChild(closeButton);
+        originalPhotoContainer.appendChild(deleteButton);
+        originalPhotoContainer.appendChild(favoriteButton);
+    });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    updateDailyPhotos();
+});
