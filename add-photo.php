@@ -51,7 +51,7 @@ function uploadPhoto($file) {
 
     $path = "originals/" . $filename;
 
-    $endpoint = $supabase_url . "/storage/v1/object/" . $supabase_bucket . "/" . $path;
+    $endpoint = $supabase_url . "/storage/v1/object/" . rawurlencode($supabase_bucket) . "/" . $path;
 
     //thumbnail photo generation
     function generateThumbnail($file) {
